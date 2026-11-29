@@ -59,7 +59,7 @@ class SimulatedAdapter(LLMAdapter):
 
         # Deterministic RNG seeded from prompt+model+temp for reproducible runs
         seed_data = f"{self.model}:{prompt}:{temperature}"
-        seed = int(hashlib.sha256(seed_data.encode()).hexdigest()[:8], 16)
+        seed = int(hashlib.sha256(seed_data.encode()).hexdigest()[:16], 16)
         rng = random.Random(seed)
 
         # TTFT: time to first token (varies with temperature, always positive)
@@ -117,7 +117,7 @@ class SimulatedAdapter(LLMAdapter):
         Yields one token at a time with realistic timing intervals.
         """
         seed_data = f"{self.model}:{prompt}:{temperature}"
-        seed = int(hashlib.sha256(seed_data.encode()).hexdigest()[:8], 16)
+        seed = int(hashlib.sha256(seed_data.encode()).hexdigest()[:16], 16)
         rng = random.Random(seed)
 
         base_tpot = 50.0

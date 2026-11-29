@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.8.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
+## 1.7.1 — work-in-progress checkpoint
+
+Partial code published for continued development. Internal improvement: improved deterministic seed in SimulatedAdapter.
+
+### Backend
+- Improved deterministic seed in SimulatedAdapter: increased SHA256 hash truncation from 8 to 16 hex characters (32 → 64 bits), reducing collision probability while maintaining full reproducibility
+- All 34 existing tests pass
+
 ## 1.7.0 — work-in-progress checkpoint
 
 Partial code published for continued development. Known issues: STATUS.md.
