@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.9.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
+## 1.8.1 — work-in-progress checkpoint
+
+- Fixed deterministic hash in SimulatedAdapter: replaced Python's non-deterministic `hash(self.model)` with `hashlib.sha256(self.model.encode()).hexdigest()[:2]` to ensure consistent `base_completion` calculation across Python process invocations. The simulated adapter now produces truly deterministic results given the same model, prompt, and temperature, regardless of `PYTHONHASHSEED` settings.
+
 ## 1.8.0 — work-in-progress checkpoint
 
 Partial code published for continued development. Known issues: STATUS.md.

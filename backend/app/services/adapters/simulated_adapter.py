@@ -68,7 +68,7 @@ class SimulatedAdapter(LLMAdapter):
         ttft_ms = base_ttft + rng.uniform(0, ttft_jitter) * (1 + abs(temperature) / 2.0)
 
         # Token generation: total tokens produced
-        base_completion = 50 + hash(self.model) % 150
+        base_completion = 50 + int(hashlib.sha256(self.model.encode()).hexdigest()[:2], 16) % 150
         completion_tokens = min(max_tokens, max(1, base_completion + rng.randint(-10, 10)))
 
         # TPOT: time per output token (always positive, varies with temperature)
