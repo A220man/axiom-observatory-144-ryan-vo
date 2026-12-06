@@ -31,11 +31,15 @@ class SimulatedAdapter(LLMAdapter):
         total_time_ms: float,
         prompt_tokens: int,
     ) -> TokenMetrics:
-        """Calculate token metrics from timing data (simulated override).
+        """Calculate token metrics from timing data.
 
-        TPOT is the time per output token, computed as:
-          tpot = (total_time - ttft) / completion_tokens
-        Throughput is tokens per second.
+        TPOT (Time Per Output Token) is the time per output token, computed as:
+          tpot = (total_time - ttft) / max(completion_tokens, 1) if completion_tokens > 0 else 0.0
+        Throughput is tokens per second, computed as:
+          throughput = completion_tokens / (total_time_ms / 1000) if total_time_ms > 0 else 0.0
+
+        Both TPOT and throughput are ensured strictly positive by clamping
+        to a minimum of 0.01 after computation.
         """
         tpot_ms = (total_time_ms - ttft_ms) / max(completion_tokens, 1) if completion_tokens > 0 else 0.0
         throughput = (completion_tokens / (total_time_ms / 1000)) if total_time_ms > 0 else 0.0

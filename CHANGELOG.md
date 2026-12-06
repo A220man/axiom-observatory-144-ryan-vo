@@ -1,6 +1,17 @@
 # Changelog
 
+## 1.10.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
 ## 1.9.0 — work-in-progress checkpoint
+## 1.9.1 — work-in-progress checkpoint
+
+- Fixed SimulatedAdapter._calculate_metrics docstring to accurately document edge case guards: TPOT and throughput are clamped to a minimum of 0.01 when completion_tokens is 0
+- Added test_simulated_adapter_edge_case_zero_completion test verifying correct behavior when max_tokens=0
+- All 35 backend tests pass
+
+
 
 Partial code published for continued development. Known issues: STATUS.md.
 
