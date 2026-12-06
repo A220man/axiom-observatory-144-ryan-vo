@@ -151,6 +151,31 @@ class TestSimulatedAdapter:
         assert result1.completion_text == result2.completion_text
         assert result1.metrics.completion_tokens == result2.metrics.completion_tokens
 
+    def test_simulated_adapter_edge_case_zero_completion(self):
+        """Edge case: zero completion tokens should produce valid metrics."""
+        adapter = SimulatedAdapter(
+            api_key="test-key",
+            base_url="simulated://url",
+            model="test-model",
+        )
+
+        # Generate with max_tokens=0 should result in completion_tokens=0
+        result = asyncio.get_event_loop().run_until_complete(
+            adapter.generate(
+                prompt="test prompt",
+                max_tokens=0,
+                temperature=0.5,
+            )
+        )
+        # Metrics should be valid (clamped to minimum values)
+        assert result.status == "completed"
+        assert result.metrics.completion_tokens == 0
+        # tpot_ms and throughput are clamped to 0.01 when completion_tokens=0
+        assert result.metrics.tpot_ms == 0.01
+        assert result.metrics.throughput_tokens_per_sec == 0.01
+        # total_tokens should be prompt_tokens + 0
+        assert result.metrics.total_tokens == result.metrics.prompt_tokens
+
     def test_simulated_adapter_stream_generate(self):
         """Stream generate yields the right number of tokens."""
         adapter = SimulatedAdapter(
