@@ -1,4 +1,5 @@
 import random
+import hashlib
 import time
 import uuid
 from typing import Optional
@@ -22,7 +23,7 @@ class InferenceService:
     def _get_rng(self, request: BenchmarkRequest, run_idx: int) -> random.Random:
         """Create a deterministic RNG seeded from request parameters."""
         seed_data = f"{request.model}:{request.prompt}:{request.max_tokens}:{run_idx}"
-        seed = hash(seed_data) & 0xFFFFFFFF
+        seed = int(hashlib.sha256(seed_data.encode()).hexdigest()[:8], 16)
         rng = random.Random(seed)
         return rng
 
@@ -56,7 +57,7 @@ class InferenceService:
         ttft_ms = base_ttft + rng.uniform(0, ttft_variance) + rng.uniform(0, self._base_latency_ms * 0.4 * (1 - temp_variance))
 
         # Simulate token generation
-        base_completion = 50 + (hash(request.model) % 100)
+        base_completion = 50 + (int(hashlib.sha256(request.model.encode()).hexdigest()[:2], 16) % 100)
         completion_variance = int(50 * temp_variance)
         completion_tokens = min(request.max_tokens, base_completion + rng.randint(-completion_variance, completion_variance))
         completion_tokens = max(1, completion_tokens)
