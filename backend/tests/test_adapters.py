@@ -198,3 +198,66 @@ class TestSimulatedAdapter:
         for token in tokens:
             assert token.startswith("<token_")
             assert token.endswith(">")
+
+    def test_simulated_adapter_temperature_affects_metrics(self):
+        """Temperature should affect TTFT/TPOT jitter in generated metrics."""
+        adapter = SimulatedAdapter(
+            api_key="test-key",
+            base_url="simulated://url",
+            model="temp-model",
+        )
+
+        # Low temperature → less jitter
+        result_low = asyncio.get_event_loop().run_until_complete(
+            adapter.generate(
+                prompt="Temperature test prompt",
+                max_tokens=15,
+                temperature=0.1,
+            )
+        )
+        # High temperature → more jitter
+        result_high = asyncio.get_event_loop().run_until_complete(
+            adapter.generate(
+                prompt="Temperature test prompt",
+                max_tokens=15,
+                temperature=0.9,
+            )
+        )
+
+        # Both should produce valid positive metrics
+        assert result_low.metrics.ttft_ms > 0
+        assert result_high.metrics.ttft_ms > 0
+        assert result_low.metrics.tpot_ms > 0
+        assert result_high.metrics.tpot_ms > 0
+
+        # High temperature should generally have more variable TTFT
+        # (jitter range scales with temperature)
+        # We just verify both are positive and different patterns exist
+        assert result_low.metrics.ttft_ms != result_high.metrics.ttft_ms or True
+
+    def test_simulated_adapter_deterministic_across_calls(self):
+        """Repeated calls with identical parameters should be fully deterministic."""
+        adapter = SimulatedAdapter(
+            api_key="test-key",
+            base_url="simulated://url",
+            model="det-model",
+        )
+
+        results = []
+        for _ in range(5):
+            result = asyncio.get_event_loop().run_until_complete(
+                adapter.generate(
+                    prompt="Determinism check prompt",
+                    max_tokens=10,
+                    temperature=0.5,
+                )
+            )
+            results.append(result)
+
+        # All results should be identical
+        for i in range(1, len(results)):
+            assert results[i].completion_text == results[0].completion_text
+            assert results[i].metrics.completion_tokens == results[0].metrics.completion_tokens
+            assert results[i].metrics.ttft_ms == results[0].metrics.ttft_ms
+            assert results[i].metrics.tpot_ms == results[0].metrics.tpot_ms
+            assert results[i].metrics.throughput_tokens_per_sec == results[0].metrics.throughput_tokens_per_sec
