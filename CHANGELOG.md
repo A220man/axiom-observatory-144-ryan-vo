@@ -1,6 +1,16 @@
 # Changelog
 
+## 1.13.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
 ## 1.12.0 — work-in-progress checkpoint
+## 1.13.0 — work-in-progress checkpoint
+
+- Added 2 new simulated adapter tests: temperature affects metrics and determinism across calls
+- All 37 backend tests pass
+
+
 
 Partial code published for continued development. Known issues: STATUS.md.
 
